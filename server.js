@@ -314,7 +314,7 @@ const server = http.createServer((req,res)=>{
     });
     return;
   }
-
+ 
   if(req.method==="POST" && u.pathname==="/action"){
     let data=""; req.on("data",c=>{ data+=c; if(data.length>1e4) req.destroy(); });
     req.on("end",()=>{ let body={}; try{ body=JSON.parse(data||"{}"); }catch(e){ return sendJSON(res,{ok:false,error:"bad-json"},400); } handleAction(body,res); });
