@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MANGACOVER</title>
+<style>
+  :root{
+    --paper:#FBFAF7; --ink:#15120E; --vermilion:#E8402A; --gray:#8A857C;
+    --panel:#FFFFFF; --line:#15120E; --civ:#1E6F5C; --und:#E8402A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Helvetica Neue",Arial,system-ui,sans-serif; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(var(--ink) 0.6px, transparent 0.7px);
+    background-size:7px 7px; background-attachment:fixed;
+  }
+  #app{max-width:520px;margin:0 auto;padding:20px 16px 64px;min-height:100vh;display:flex;flex-direction:column;}
+  .logo{font-weight:900;letter-spacing:-0.04em;line-height:0.86;text-transform:uppercase;}
+  .logo .a{font-size:54px;} .logo .b{font-size:54px;color:var(--vermilion);}
+  .tag{font-size:12px;letter-spacing:0.28em;text-transform:uppercase;color:var(--gray);font-weight:700;margin-top:8px;}
+  h2.title{font-size:26px;font-weight:900;letter-spacing:-0.02em;text-transform:uppercase;margin:0 0 4px;line-height:1;}
+  .sub{font-size:13px;color:var(--gray);font-weight:600;}
+  .eyebrow{font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:var(--vermilion);font-weight:800;margin-bottom:10px;}
+  .panel{background:var(--panel);border:3px solid var(--line);box-shadow:5px 5px 0 var(--ink);padding:18px;margin:14px 0;border-radius:2px;}
+  .panel.flat{box-shadow:none;}
+  .btn{display:block;width:100%;border:3px solid var(--ink);background:var(--vermilion);color:var(--paper);font-weight:900;text-transform:uppercase;letter-spacing:0.04em;font-size:16px;padding:15px 16px;cursor:pointer;border-radius:2px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;margin:10px 0;font-family:inherit;}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+  .btn.ghost{background:var(--paper);color:var(--ink);}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--ink);}
+  label.fl{display:block;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:800;color:var(--gray);margin:14px 0 6px;}
+  input.in{width:100%;border:3px solid var(--ink);background:var(--paper);font-size:18px;font-weight:800;padding:13px 14px;border-radius:2px;font-family:inherit;color:var(--ink);outline:none;}
+  input.in:focus{border-color:var(--vermilion);}
+  input.code{text-transform:uppercase;letter-spacing:0.4em;text-align:center;font-size:30px;}
+  .codebig{font-size:46px;font-weight:900;letter-spacing:0.2em;text-align:center;color:var(--vermilion);}
+  .plist{list-style:none;margin:0;padding:0;}
+  .plist li{display:flex;align-items:center;gap:10px;border-bottom:2px dashed var(--ink);padding:11px 2px;font-weight:800;font-size:16px;}
+  .plist li:last-child{border-bottom:none;}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--gray);flex:none;}
+  .dot.on{background:var(--civ);} .dot.me{background:var(--vermilion);} .dot.off{background:var(--gray);opacity:.45;}
+  .badge{margin-left:auto;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;font-weight:800;color:var(--gray);}
+  .dead{opacity:0.38;text-decoration:line-through;}
+  .charcard{text-align:center;border:3px solid var(--ink);background:var(--paper);box-shadow:5px 5px 0 var(--ink);padding:26px 18px;margin:14px 0;border-radius:2px;background-image:radial-gradient(var(--ink) 1px, transparent 1.3px);background-size:9px 9px;}
+  .charcard .lab{font-size:11px;letter-spacing:0.24em;text-transform:uppercase;font-weight:800;color:var(--gray);}
+  .charcard .nm{font-size:34px;font-weight:900;letter-spacing:-0.02em;margin:10px 0 4px;line-height:1.02;}
+  .stamp{display:inline-block;border:3px solid var(--vermilion);color:var(--vermilion);font-weight:900;text-transform:uppercase;letter-spacing:0.1em;font-size:12px;padding:6px 12px;border-radius:6px;transform:rotate(-7deg);margin-top:10px;}
+  .clue{border-left:5px solid var(--ink);padding:8px 0 8px 12px;margin:10px 0;}
+  .clue .who{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:800;color:var(--gray);}
+  .clue .txt{font-size:20px;font-weight:900;}
+  .clue.mine{border-left-color:var(--vermilion);}
+  .turnbar{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;text-align:center;padding:10px;background:var(--ink);color:var(--paper);border-radius:2px;}
+  .vbtn{display:flex;align-items:center;gap:10px;width:100%;border:3px solid var(--ink);background:var(--paper);font-weight:800;font-size:16px;padding:13px 14px;border-radius:2px;cursor:pointer;margin:8px 0;font-family:inherit;color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-align:left;}
+  .vbtn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);}
+  .vbtn.sel{background:var(--vermilion);color:var(--paper);}
+  .vcount{margin-left:auto;font-size:12px;font-weight:800;color:var(--gray);}
+  .vbtn.sel .vcount{color:var(--paper);}
+  .verdict{text-align:center;padding:8px 0;}
+  .verdict .big{font-size:30px;font-weight:900;text-transform:uppercase;line-height:1.05;}
+  .role{display:inline-block;margin-top:8px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;font-size:14px;padding:6px 14px;border:3px solid var(--ink);border-radius:2px;}
+  .role.und{background:var(--und);color:var(--paper);border-color:var(--und);}
+  .role.civ{background:var(--civ);color:var(--paper);border-color:var(--civ);}
+  .note{font-size:12px;color:var(--gray);font-weight:600;line-height:1.5;margin-top:8px;}
+  .wait{text-align:center;color:var(--gray);font-weight:800;text-transform:uppercase;letter-spacing:0.08em;font-size:13px;padding:18px 0;}
+  .stepper{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0;}
+  .stepper button{width:46px;height:46px;border:3px solid var(--ink);background:var(--paper);font-size:24px;font-weight:900;border-radius:2px;cursor:pointer;font-family:inherit;line-height:1;}
+  .stepper .val{font-size:30px;font-weight:900;min-width:40px;text-align:center;}
+  .foot{margin-top:auto;padding-top:24px;text-align:center;font-size:11px;color:var(--gray);font-weight:600;}
+  .link{color:var(--vermilion);font-weight:800;cursor:pointer;text-decoration:underline;}
+  .conn{position:fixed;top:8px;right:10px;font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);}
+  .conn .d{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--civ);margin-right:5px;vertical-align:middle;}
+  .conn.bad .d{background:var(--vermilion);}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;}}
+  .fade{animation:fade .25s ease;} @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="conn" id="conn" style="display:none"><span class="d"></span><span id="connT">en ligne</span></div>
+<script>
+/* ============ MANGACOVER — client (SSE + fetch) ============ */
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let me = null;      // {pid,name,code}
+let state = null;   // vue personnalisée envoyée par le serveur
+let es = null;      // EventSource
+
+try{ me = JSON.parse(localStorage.getItem("mc_self")||"null"); }catch(e){ me=null; }
+function save(){ if(me) localStorage.setItem("mc_self",JSON.stringify(me)); else localStorage.removeItem("mc_self"); }
+const IS_HOST = () => !!(state && me && state.hostId===me.pid);
+const self_ = () => state ? state.players.find(p=>p.pid===me.pid) : null;
+
+async function post(body){
+  try{
+    const r = await fetch("/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    return await r.json();
+  }catch(e){ return {ok:false,error:"network"}; }
+}
+
+function setConn(ok){
+  const c=$("conn"); if(!c) return;
+  c.style.display = me ? "block":"none";
+  c.className = "conn" + (ok?"":" bad");
+  $("connT").textContent = ok ? "en ligne" : "reconnexion…";
+}
+
+function connect(){
+  if(!me) return;
+  if(es) es.close();
+  es = new EventSource("/events?room="+encodeURIComponent(me.code)+"&pid="+encodeURIComponent(me.pid));
+  es.onopen = ()=> setConn(true);
+  es.onmessage = ev => {
+    setConn(true);
+    const m = JSON.parse(ev.data);
+    if(m.error){ leaveLocal(); render(); return; }
+    state = m; render();
+  };
+  es.onerror = ()=> setConn(false); // EventSource se reconnecte tout seul
+}
+function leaveLocal(){ if(es){es.close();es=null;} me=null; state=null; save(); setConn(true); }
+
+/* ===================== RENDU ===================== */
+function setView(html){ app.innerHTML = `<div class="fade">${html}</div>`; }
+function logo(){ return `<div class="logo"><span class="a">MANGA</span><span class="b">COVER</span></div><div class="tag">Imposteur · édition manga</div>`; }
+
+function render(){
+  setConn(es ? true : true);
+  $("conn").style.display = me ? "block" : "none";
+  if(!me || !state){ return renderHome(); }
+  switch(state.phase){
+    case "lobby":  return renderLobby();
+    case "clue":   return renderClue();
+    case "vote":   return renderVote();
+    case "reveal": return renderReveal();
+    case "ended":  return renderEnded();
+    default:       return setView(`${logo()}<div class="wait">Chargement…</div>`);
+  }
+}
+
+function renderHome(){
+  setView(`
+    ${logo()}
+    <div class="panel" style="margin-top:24px">
+      <div class="eyebrow">Nouveau salon</div>
+      <h2 class="title">Crée la partie</h2>
+      <p class="sub">Tu deviens l'hôte. Partage le code aux autres.</p>
+      <label class="fl">Ton pseudo</label>
+      <input class="in" id="hName" maxlength="14" placeholder="Ex : Dodin" autocomplete="off">
+      <button class="btn" data-action="create">Créer une partie</button>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Rejoindre</div>
+      <h2 class="title">Entre un code</h2>
+      <label class="fl">Code du salon</label>
+      <input class="in code" id="jCode" maxlength="4" placeholder="ABCD" autocomplete="off">
+      <label class="fl">Ton pseudo</label>
+      <input class="in" id="jName" maxlength="14" placeholder="Ex : Akira" autocomplete="off">
+      <button class="btn ghost" data-action="join">Rejoindre</button>
+    </div>
+    <div class="foot">3 à 10 joueurs · Civils contre Undercover · chacun décrit son perso sans le nommer.</div>
+  `);
+}
+
+function renderLobby(){
+  const ps = state.players, isHost = IS_HOST(), n = ps.length;
+  const uc = state.undercoverCount;
+  setView(`
+    ${logo()}
+    <div class="panel" style="text-align:center">
+      <div class="eyebrow">Code du salon</div>
+      <div class="codebig">${esc(state.code)}</div>
+      <p class="note">Les autres ouvrent la même adresse et entrent ce code.</p>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Joueurs · ${n}/10</div>
+      <ul class="plist">
+        ${ps.map(p=>`<li><span class="dot ${p.pid===me.pid?'me':(p.connected?'on':'off')}"></span>${esc(p.name)}
+          ${p.pid===state.hostId?'<span class="badge">Hôte</span>':(p.pid===me.pid?'<span class="badge">Toi</span>':'')}</li>`).join("")}
+      </ul>
+      ${n<3?`<p class="note">Il faut au moins 3 joueurs pour lancer.</p>`:''}
+    </div>
+    ${isHost?`
+    <div class="panel">
+      <div class="eyebrow">Undercover dans la partie</div>
+      <div class="stepper">
+        <button data-action="uc-" ${uc<=1?'disabled':''}>−</button>
+        <div class="val">${uc}</div>
+        <button data-action="uc+">+</button>
+      </div>
+      <p class="note" style="text-align:center">${uc===1?'1 imposteur parmi vous.':uc+' imposteurs parmi vous.'}</p>
+      <button class="btn" data-action="start" ${n>=3?'':'disabled'}>Démarrer la partie</button>
+    </div>`:`<div class="wait">En attente du lancement par l'hôte…</div>`}
+    <div class="foot"><span class="link" data-action="leave">Quitter le salon</span></div>
+  `);
+}
+
+function header(t){ return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+  <div class="logo"><span class="a" style="font-size:24px">MANGA</span><span class="b" style="font-size:24px">COVER</span></div>
+  <div class="tag" style="margin-top:0">${esc(t)}</div></div>`; }
+
+function charPanel(){
+  const s = self_();
+  if(!s) return "";
+  if(!s.alive) return `<div class="charcard"><div class="lab">Ton statut</div><div class="nm" style="color:var(--gray)">Éliminé·e</div></div>`;
+  return `<div class="charcard"><div class="lab">Ton personnage secret</div><div class="nm">${esc(s.character||'?')}</div><div class="stamp">Garde-le secret</div></div>`;
+}
+
+function clueFeed(){
+  const clues = state.clues||{};
+  const items = state.turnOrder.filter(pid=>pid in clues).map(pid=>{
+    const p=state.players.find(x=>x.pid===pid);
+    return `<div class="clue ${pid===me.pid?'mine':''}"><div class="who">${esc(p?p.name:'?')}</div><div class="txt">“${esc(clues[pid])}”</div></div>`;
+  }).join("");
+  return items || `<p class="note">Aucun indice pour l'instant.</p>`;
+}
+
+function renderClue(){
+  const s = self_(); const clues = state.clues||{};
+  const curPid = state.turnOrder[state.currentTurnIndex];
+  const curP = state.players.find(p=>p.pid===curPid);
+  const myTurn = curPid===me.pid && s && s.alive;
+  const iClued = me.pid in clues;
+  let action;
+  if(s && !s.alive){ action = `<div class="wait">Tu es éliminé·e — observe la partie 👀</div>`; }
+  else if(myTurn && !iClued){
+    action = `<div class="panel"><div class="eyebrow">À toi de jouer</div>
+      <h2 class="title">Donne un indice</h2>
+      <p class="sub">Un mot ou une courte expression sur ton perso, sans le nommer.</p>
+      <input class="in" id="clueIn" maxlength="40" placeholder="Ex : chapeau de paille" autocomplete="off">
+      <button class="btn" data-action="clue">Envoyer l'indice</button></div>`;
+  } else { action = `<div class="turnbar">Au tour de ${esc(curP?curP.name:'…')}</div>`; }
+  setView(`
+    ${header("Manche "+state.round+" · Indices")}
+    ${charPanel()}
+    <div class="panel"><div class="eyebrow">Indices de la manche</div>${clueFeed()}</div>
+    ${action}
+    ${IS_HOST()?`<div class="foot"><span class="link" data-action="skip">Passer le tour de ${esc(curP?curP.name:'…')}</span></div>`:''}
+  `);
+}
+
+function renderVote(){
+  const s = self_();
+  const alive = state.players.filter(p=>p.alive);
+  const tally = state.tally||{};
+  let action;
+  if(s && !s.alive){ action = `<div class="wait">Éliminé·e — tu ne votes pas · ${state.votedCount}/${state.aliveCount} ont voté</div>`; }
+  else if(state.iVoted){ action = `<div class="wait">Vote enregistré · ${state.votedCount}/${state.aliveCount} ont voté</div>`; }
+  else {
+    action = `<div class="panel"><div class="eyebrow">Vote · ${state.votedCount}/${state.aliveCount}</div>
+      <h2 class="title">Qui éliminer ?</h2>
+      <p class="sub">Désigne l'imposteur présumé.</p>
+      ${alive.filter(p=>p.pid!==me.pid).map(p=>`
+        <button class="vbtn" data-action="vote" data-arg="${p.pid}"><span class="dot on"></span>${esc(p.name)}
+        ${tally[p.pid]?`<span class="vcount">${tally[p.pid]} vote${tally[p.pid]>1?'s':''}</span>`:''}</button>`).join("")}
+    </div>`;
+  }
+  setView(`
+    ${header("Manche "+state.round+" · Vote")}
+    ${charPanel()}
+    <div class="panel"><div class="eyebrow">Rappel des indices</div>${clueFeed()}</div>
+    ${action}
+    ${IS_HOST()?`<div class="foot"><span class="link" data-action="force">Forcer la résolution du vote</span></div>`:''}
+  `);
+}
+
+function renderReveal(){
+  const e = state.lastElim; let body;
+  if(e && e.none){
+    body = `<div class="verdict"><div class="big">Personne n'est éliminé</div><p class="note">Égalité sans majorité claire. La partie continue.</p></div>`;
+  } else {
+    body = `<div class="verdict"><div class="big">${esc(e.name)} est éliminé·e</div>
+      <span class="role ${e.wasUndercover?'und':'civ'}">${e.wasUndercover?"C'était un UNDERCOVER":"C'était un CIVIL"}</span>
+      <p class="note">Personnage : <b>${esc(e.character||'?')}</b>${e.tie?' · départagé au sort (égalité)':''}</p></div>`;
+  }
+  setView(`
+    ${header("Résultat du vote")}
+    <div class="panel">${body}</div>
+    <div class="panel flat"><div class="eyebrow">En jeu</div><p class="sub">${state.aliveCount} joueur(s) encore en lice.</p></div>
+    ${IS_HOST()?`<button class="btn" data-action="next">Manche suivante</button>`:`<div class="wait">En attente de l'hôte pour la manche suivante…</div>`}
+  `);
+}
+
+function renderEnded(){
+  const win = state.winner;
+  const reveal = state.players.map(p=>`<li class="${p.alive?'':'dead'}">
+    <span class="dot ${p.isUndercover?'me':'on'}"></span>${esc(p.name)}
+    <span class="badge">${p.isUndercover?'UNDERCOVER':'CIVIL'} · ${esc(p.character||'?')}</span></li>`).join("");
+  setView(`
+    ${logo()}
+    <div class="panel" style="text-align:center">
+      <div class="eyebrow">Fin de partie</div>
+      <div class="big" style="font-size:36px;font-weight:900;text-transform:uppercase;color:${win==='civils'?'var(--civ)':'var(--und)'}">
+        ${win==='civils'?'Les Civils gagnent':'Les Undercover gagnent'}</div>
+      <p class="note">${win==='civils'?'Tous les imposteurs ont été démasqués.':"Les imposteurs ont survécu jusqu'à la parité."}</p>
+    </div>
+    <div class="panel"><div class="eyebrow">Révélation des rôles</div>
+      <ul class="plist">${reveal}</ul>
+      ${state.pairTheme?`<p class="note">Duo — Civils : <b>${esc(state.pairTheme[0])}</b> · Undercover : <b>${esc(state.pairTheme[1])}</b></p>`:''}
+    </div>
+    ${IS_HOST()?`<button class="btn" data-action="replay">Rejouer (même groupe)</button>`:`<div class="wait">En attente de l'hôte pour rejouer…</div>`}
+    <div class="foot"><span class="link" data-action="leave">Quitter le salon</span></div>
+  `);
+}
+
+/* ===================== ACTIONS ===================== */
+app.addEventListener("click", async ev=>{
+  const el = ev.target.closest("[data-action]"); if(!el) return;
+  const a = el.dataset.action, arg = el.dataset.arg;
+  if(a==="create") return doCreate();
+  if(a==="join")   return doJoin();
+  if(a==="leave")  return doLeave();
+  if(a==="start")  return post({type:"start",code:me.code,pid:me.pid});
+  if(a==="uc+")    return post({type:"setuc",code:me.code,pid:me.pid,delta:1});
+  if(a==="uc-")    return post({type:"setuc",code:me.code,pid:me.pid,delta:-1});
+  if(a==="clue")   return doClue();
+  if(a==="vote")   { disableAll(); return post({type:"vote",code:me.code,pid:me.pid,target:arg}); }
+  if(a==="next")   return post({type:"next",code:me.code,pid:me.pid});
+  if(a==="replay") return post({type:"replay",code:me.code,pid:me.pid});
+  if(a==="skip")   return post({type:"skip",code:me.code,pid:me.pid});
+  if(a==="force")  return post({type:"force",code:me.code,pid:me.pid});
+});
+
+function shake(id){ const e=$(id); if(e){ e.style.borderColor="var(--vermilion)"; e.focus(); } }
+function flash(id,msg){ const e=$(id); if(e){ e.value=""; e.placeholder=msg; e.style.borderColor="var(--vermilion)"; } }
+function disableAll(){ document.querySelectorAll(".btn,.vbtn").forEach(b=>{b.disabled=true;b.style.opacity=.5;}); }
+
+async function doCreate(){
+  const name = ($("hName").value||"").trim(); if(!name) return shake("hName");
+  const r = await post({type:"create",name});
+  if(!r.ok) return shake("hName");
+  me = {pid:r.pid,name,code:r.code}; save(); connect();
+}
+async function doJoin(){
+  const code = ($("jCode").value||"").trim().toUpperCase();
+  const name = ($("jName").value||"").trim();
+  if(code.length!==4) return shake("jCode");
+  if(!name) return shake("jName");
+  const r = await post({type:"join",code,name});
+  if(!r.ok){ flash("jCode", r.error==="full"?"Salon plein":r.error==="started"?"Déjà lancée":"Introuvable"); return; }
+  me = {pid:r.pid,name,code:r.code}; save(); connect();
+}
+async function doClue(){
+  const t = ($("clueIn").value||"").trim(); if(!t) return shake("clueIn");
+  disableAll();
+  await post({type:"clue",code:me.code,pid:me.pid,text:t});
+}
+async function doLeave(){
+  if(me) await post({type:"leave",code:me.code,pid:me.pid});
+  leaveLocal(); render();
+}
+
+/* reprise de session si déjà dans un salon */
+if(me){ connect(); render(); } else { render(); }
+</script>
+</body>
+</html>
